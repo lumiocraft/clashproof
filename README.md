@@ -66,3 +66,7 @@ Needs Node 20 or newer. 15 tests cover parsing, conflicts, every rule, ranking, 
 ## License
 
 MIT, see `LICENSE`.
+
+---
+
+Made by Lumiocraft - https://github.com/lumiocraft
