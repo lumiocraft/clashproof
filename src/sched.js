@@ -1,4 +1,4 @@
-/* Lumio Clashproof core. Pure functions, no DOM, no network. Browser and Node. */
+/* Clashproof core. Pure functions, no DOM, no network. Browser and Node. */
 (function (root) {
   'use strict';
 
@@ -160,7 +160,7 @@
     var s = parseISO(termStart), e = parseISO(termEnd);
     if (s === null || e === null || e < s) throw new Error('Term dates must be valid, with the end on or after the start.');
     if ((e - s) / 86400000 > 400) throw new Error('Term is longer than 400 days. Check the dates.');
-    var lines = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Lumio//Clashproof//EN', 'CALSCALE:GREGORIAN'], n = 0;
+    var lines = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Clashproof//EN', 'CALSCALE:GREGORIAN'], n = 0;
     schedule.picks.forEach(function (p) {
       p.meetings.forEach(function (m) {
         var first = s, wd = new Date(first).getUTCDay();

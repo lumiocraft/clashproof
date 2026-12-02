@@ -1,4 +1,4 @@
-# Lumio Clashproof
+# Clashproof
 
 Paste your course sections, get conflict-free weekly timetables ranked by what you care about, and download them as calendar files. One HTML page, no install, no server, nothing uploaded.
 
