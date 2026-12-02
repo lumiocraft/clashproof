@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Lumio Clashproof</title>
+<style>
+:root{--bg:#0e1411;--card:#161f1a;--line:#2a3a31;--tx:#e8f3ec;--mut:#98ad9f;--acc:#5ee0a0;--warn:#ffb454}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.45 system-ui,Segoe UI,Roboto,sans-serif}
+header{padding:20px 28px;border-bottom:1px solid var(--line);display:flex;gap:14px;align-items:baseline;flex-wrap:wrap}
+h1{margin:0;font-size:22px}h1 span{color:var(--acc)}header p{margin:0;color:var(--mut)}
+main{display:grid;grid-template-columns:minmax(320px,440px) 1fr;gap:20px;padding:18px 28px 40px}@media(max-width:950px){main{grid-template-columns:1fr}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:14px}
+label{display:block;color:var(--mut);font-size:13px;margin:10px 0 4px}
+textarea,input,select{width:100%;background:#0b100d;color:var(--tx);border:1px solid var(--line);border-radius:8px;padding:8px 10px;font:inherit}
+textarea{min-height:230px;font:13px/1.5 ui-monospace,Consolas,monospace;resize:vertical}
+.row{display:flex;gap:10px}.row>*{flex:1}.days label{display:inline-flex;gap:5px;align-items:center;margin:4px 10px 0 0;color:var(--tx)}.days input{width:auto}
+.btn{background:var(--acc);color:#06150d;border:0;border-radius:9px;padding:9px 14px;font:inherit;font-weight:600;cursor:pointer}.btn.ghost{background:none;color:var(--tx);border:1px solid var(--line)}.btn.small{padding:5px 10px;font-size:13px}
+.warn{background:#2a2112;border:1px solid #5a4217;color:var(--warn);border-radius:10px;padding:9px 12px;margin:8px 0;font-size:14px}.err{background:#2a1414;border:1px solid #5a1f1f;color:#ff9a9a}
+.sum{color:var(--mut);margin:0 0 10px}.metrics{display:flex;gap:16px;flex-wrap:wrap;color:var(--mut);font-size:13px;margin:6px 0 10px}.metrics b{color:var(--tx)}
+.grid{display:flex;gap:6px;overflow-x:auto}.col{flex:1;min-width:92px}.col h4{margin:0 0 4px;font-size:12px;color:var(--mut);text-align:center}
+.lane{position:relative;height:330px;background:#0b100d;border:1px solid var(--line);border-radius:8px;overflow:hidden}.hrl{position:absolute;left:0;right:0;border-bottom:1px solid #1c211e}
+.blk{position:absolute;left:3px;right:3px;border-radius:6px;padding:3px 5px;font-size:11px;line-height:1.25;overflow:hidden;color:#06150d;font-weight:600}
+.axis{display:flex;justify-content:space-between;color:var(--mut);font-size:11px;margin-top:4px}
+.hidden{display:none}footer{padding:0 28px 30px;color:var(--mut);font-size:13px}code{color:var(--acc)}
+@media print{body{background:#fff;color:#000}header p,.form,footer,.btn{display:none}main{display:block}.card{background:#fff;border-color:#999}.lane{background:#fff}.hrl{border-color:#999}}
+</style></head><body>
+<header><h1>Lumio <span>Clashproof</span></h1><p>Paste your course sections, get conflict-free timetables ranked by what you care about. Runs offline in this page.</p></header>
+<main>
+<section class="form">
+<div class="card"><label style="margin-top:0">Sections (one per line)</label>
+<textarea id="src" spellcheck="false" placeholder="CS101 | Lecture | A : Mon 09:00-10:30, Wed 09:00-10:30"></textarea>
+<p style="margin:8px 0 0"><button class="btn ghost small" id="demo">Load example</button> <button class="btn ghost small" id="clear">Clear</button></p>
+<div id="perr"></div></div>
+<div class="card"><b>Rules</b>
+<label>Days you want free</label><div class="days" id="blocked"></div>
+<div class="row"><div><label>No class before</label><input id="earliest" type="time"></div><div><label>No class after</label><input id="latest" type="time"></div></div>
+<div class="row"><div><label>Minimum gap between classes</label><select id="gap"><option value="0">None (back to back is fine)</option><option value="10">10 minutes</option><option value="15">15 minutes</option><option value="30">30 minutes</option></select></div><div><label>Week starts on</label><select id="ws"><option value="1">Monday</option><option value="6">Saturday</option><option value="0">Sunday</option></select></div></div>
+<label>What matters (0 = ignore, 3 = a lot)</label>
+<div class="row"><div><label>Fewer days</label><select id="wd" class="w"></select></div><div><label>Fewer gaps</label><select id="wg" class="w"></select></div></div>
+<div class="row"><div><label>Start after 10:00</label><select id="wl" class="w"></select></div><div><label>Finish by 16:00</label><select id="we" class="w"></select></div></div></div>
+<div class="card"><b>Calendar export</b><div class="row"><div><label>Term starts</label><input id="ts" type="date"></div><div><label>Term ends</label><input id="te" type="date"></div></div></div>
+</section>
+<section id="out"></section>
+</main>
+<footer>Runs offline in your browser. Nothing is uploaded. Section data is typed by you, so check it against your university's official timetable. MIT licence.</footer>
+<script src="src/sched.js"></script>
+<script>
+var S=Clashproof,$=function(i){return document.getElementById(i)},KEY='lumio-clashproof-v1',COL=[['#b3c4a5','#06150d'],['#9fb4c7','#06150d'],['#cfc088','#06150d'],['#cd8563','#06150d'],['#7a2438','#f7f1e8'],['#3d5c40','#f7f1e8'],['#7d5f45','#f7f1e8'],['#d8cdb8','#06150d']];
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+function fill(){[1,2,3,4,5,6,0].forEach(function(d){var l=document.createElement('label');l.innerHTML='<input type="checkbox" value="'+d+'"> '+S.DAY_NAMES[d].slice(0,3);l.firstChild.onchange=run;$('blocked').appendChild(l)});
+ [['wd',2],['wg',1],['wl',0],['we',0]].forEach(function(x){var s=$(x[0]);for(var i=0;i<=3;i++){var o=document.createElement('option');o.value=i;o.textContent=i;s.appendChild(o)}s.value=x[1];s.onchange=run});}
+var EX='# COURSE | Component | Section : Day HH:MM-HH:MM, Day HH:MM-HH:MM\nCS101 | Lecture | A : Mon 09:00-10:30, Wed 09:00-10:30\nCS101 | Lecture | B : Tue 11:00-12:30, Thu 11:00-12:30\nCS101 | Lab | L1 : Mon 10:30-12:00\nCS101 | Lab | L2 : Fri 09:00-10:30\nCS101 | Lab | L3 : Thu 13:00-14:30\nMA201 | Lecture | X : Mon 09:00-10:00, Wed 09:00-10:00\nMA201 | Lecture | Y : Tue 13:00-14:00, Thu 13:00-14:00\nPH110 | Lecture | A : Mon 12:00-13:30\nPH110 | Lecture | B : Wed 10:00-11:30\nPH110 | Lab | P1 : Tue 09:00-11:00\nPH110 | Lab | P2 : Fri 11:00-13:00\nEN150 | Seminar | S1 : Wed 14:00-15:30\nEN150 | Seminar | S2 : Thu 10:00-11:30\n';
+var cur=null;
+function opts(){var b=[].filter.call(document.querySelectorAll('#blocked input'),function(x){return x.checked}).map(function(x){return +x.value});
+ return{blockedDays:b,earliest:$('earliest').value||null,latest:$('latest').value||null,gap:+$('gap').value,top:5,weights:{days:+$('wd').value,gaps:+$('wg').value,late:+$('wl').value,early:+$('we').value}}}
+function run(){var p=S.parse($('src').value),o=$('out'),pe=$('perr');
+ pe.innerHTML=p.errors.slice(0,8).map(function(e){return'<div class="warn err">'+(e.line?'Line '+e.line+': ':'')+esc(e.msg)+'</div>'}).join('');
+ if(p.errors.length){o.innerHTML='<div class="warn err">Fix the line'+(p.errors.length===1?'':'s')+' shown on the left. No timetables are shown until every line is valid, so a result is never built from only part of your input.</div>';cur=null;return}
+ if(!p.slots.length){o.innerHTML='<div class="card">Paste your sections on the left, or press <b>Load example</b>.</div>';cur=null;return}
+ var r=S.solve(p.slots,opts());
+ try{localStorage.setItem(KEY,JSON.stringify({src:$('src').value,ts:$('ts').value,te:$('te').value}))}catch(e){}
+ if(r.empty.length){o.innerHTML='<div class="warn">No section of '+r.empty.map(esc).join(', ')+' fits your rules (blocked days, earliest or latest time). Loosen a rule.</div>';cur=null;return}
+ var h='';
+ if(!r.schedules.length)h+='<div class="warn">No conflict-free timetable exists with these sections and rules. Try removing the minimum gap or a free day.</div>';
+ else h+='<p class="sum">'+r.total+(r.truncated?'+':'')+' conflict-free timetable'+(r.total===1?'':'s')+' found. Best '+r.schedules.length+' shown.</p>';
+ if(r.truncated)h+='<div class="warn">The search stopped early because there are very many combinations, so these are the best of the ones checked, not necessarily the best overall. Add rules to narrow it down.</div>';
+ var courses={},ci=0;p.slots.forEach(function(s){if(!(s.course in courses))courses[s.course]=COL[ci++%COL.length]});
+ cur=r;r.schedules.forEach(function(s,i){h+=card(s,i,courses)});$('out').innerHTML=h;
+ [].forEach.call(document.querySelectorAll('.dl'),function(b){b.onclick=function(){dl(+b.dataset.i)}})}
+function card(s,i,courses){var m=s.metrics,ws=+$('ws').value,days=[];for(var k=0;k<7;k++){var d=(ws+k)%7;if(s.picks.some(function(p){return p.meetings.some(function(x){return x.day===d})}))days.push(d)}
+ var t0=Math.floor(m.earliestStart/60)*60,t1=Math.ceil(m.latestEnd/60)*60,span=t1-t0,hh=330/(span/60);
+ var h='<div class="card"><b>Option '+(i+1)+'</b> <button class="btn small dl" data-i="'+i+'" style="float:right">Download .ics</button><div class="metrics"><span><b>'+m.days+'</b> days</span><span><b>'+Math.round(m.gapMinutes/6)/10+' h</b> of gaps</span><span>first class <b>'+S.fmtTime(m.earliestStart)+'</b></span><span>last class ends <b>'+S.fmtTime(m.latestEnd)+'</b></span></div>';
+ h+='<div class="grid">';days.forEach(function(d){h+='<div class="col"><h4>'+S.DAY_NAMES[d].slice(0,3)+'</h4><div class="lane">';for(var g=1;g<span/60;g++)h+='<div class="hrl" style="top:'+(g*hh).toFixed(1)+'px"></div>';
+  s.picks.forEach(function(p){var course=p.key.split(' ')[0];p.meetings.forEach(function(x){if(x.day!==d)return;h+='<div class="blk" style="top:'+(x.start-t0)/span*100+'%;height:'+(x.end-x.start)/span*100+'%;background:'+(courses[course]||COL[0])[0]+';color:'+(courses[course]||COL[0])[1]+'" title="'+esc(p.key+' '+p.section)+'">'+esc(p.key)+' &middot; '+esc(p.section)+'<br>'+S.fmtTime(x.start)+'-'+S.fmtTime(x.end)+'</div>'})});h+='</div></div>'});
+ h+='</div><div class="axis"><span>'+S.fmtTime(t0)+'</span><span>'+S.fmtTime(t1)+'</span></div></div>';return h}
+function dl(i){if(!cur)return;try{var t=S.toICS(cur.schedules[i],$('ts').value,$('te').value,new Date().toISOString().replace(/[-:]/g,'').replace(/\.\d+/,''));var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([t],{type:'text/calendar'}));a.download='timetable-option-'+(i+1)+'.ics';a.click()}catch(e){alert(e.message+'\nFill in "Term starts" and "Term ends" first.')}}
+$('src').addEventListener('input',run);['earliest','latest','gap','ws','ts','te'].forEach(function(i){$(i).addEventListener('input',run)});
+$('demo').onclick=function(){$('src').value=EX;run()};$('clear').onclick=function(){$('src').value='';run()};
+fill();var st;try{st=JSON.parse(localStorage.getItem(KEY))}catch(e){}
+if(st&&st.src){$('src').value=st.src;$('ts').value=st.ts||'';$('te').value=st.te||''}
+run();
+</script></body></html>
