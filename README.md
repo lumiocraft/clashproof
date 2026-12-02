@@ -2,7 +2,17 @@
 
 Paste your course sections, get conflict-free weekly timetables ranked by what you care about, and download them as calendar files. One HTML page, no install, no server, nothing uploaded.
 
-![Clashproof showing ranked timetables](docs/main.svg)
+**1. Input.** Paste your sections, or press Load example.
+
+![Empty page: paste sections or load the example](docs/1-input.png)
+
+**2. Operation.** Tick Friday as a free day and set no class before 09:00. The list drops from 28 timetables to 8.
+
+![Example loaded, Friday free and no class before 09:00](docs/2-run.png)
+
+**3. Result.** Ranked timetables with a Download .ics button on each.
+
+![Ranked conflict-free timetables](docs/3-result.png)
 
 ## Why this exists
 
@@ -32,7 +42,6 @@ You need exactly one section from each course and component pair (for example on
 - Draws the top 5 as weekly grids. Print works (browser print).
 - Exports one option as `.ics` with a weekly repeat until the term end date.
 
-![Bad lines are reported and escaped](docs/errors.svg)
 
 ## Run the tests
 

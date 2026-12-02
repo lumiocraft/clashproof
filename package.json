@@ -1,0 +1,10 @@
+{
+  "name": "clashproof",
+  "version": "1.0.0",
+  "description": "Conflict-free weekly timetables from pasted course sections. One HTML page, no server.",
+  "license": "MIT",
+  "private": true,
+  "scripts": {
+    "test": "node --test test/sched.test.js"
+  }
+}
